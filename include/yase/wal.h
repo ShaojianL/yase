@@ -10,7 +10,10 @@
 //   [checksum u32][key_len u32][value_len u32][type u8][key bytes][value bytes]
 //
 // Rules:
-//  * Append must reach the OS (flush) before returning.
+//  * Append must hand the record to the OS (a write() call) before returning.
+//    We deliberately skip fsync: it makes every write ~1000x slower, and this
+//    project is about storage-engine ideas. The log survives a process crash
+//    but not a power cut.
 //  * ReadAll must stop cleanly at an incomplete/corrupt LAST record and return
 //    every record before it. Corruption in the middle is an error.
 

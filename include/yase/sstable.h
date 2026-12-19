@@ -36,7 +36,7 @@ class SSTableReader {
   // Sets *result to kFound / kDeleted / kNotFound. Status reports I/O problems only.
   Status Get(const std::string& key, std::string* value, LookupResult* result) const;
 
-  // Every entry in key order (used by tests and, later, by compaction).
+  // Every entry in key order (used by tests).
   Status ReadAll(std::vector<Entry>* out) const;
 
  private:
