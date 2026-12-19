@@ -10,13 +10,15 @@
 //   [checksum u32][key_len u32][value_len u32][type u8][key bytes][value bytes]
 //
 // Rules:
-//  * Append must reach the OS (flush) before returning.
+//  * Append must hand the record to the OS (a write() call) before returning.
+//    We deliberately skip fsync: it makes every write ~1000x slower, and this
+//    project is about storage-engine ideas. The log survives a process crash
+//    but not a power cut.
 //  * ReadAll must stop cleanly at an incomplete/corrupt LAST record and return
 //    every record before it. Corruption in the middle is an error.
 
 #pragma once
 
-#include <fstream>
 #include <memory>
 #include <string>
 #include <vector>
@@ -28,12 +30,17 @@ namespace yase {
 
 class WriteAheadLog {
  public:
+  ~WriteAheadLog();
+  WriteAheadLog(const WriteAheadLog&) = delete;
+  WriteAheadLog& operator=(const WriteAheadLog&) = delete;
+
   // Opens `path` for appending, creating it if missing.
   static Status Open(const std::string& path, std::unique_ptr<WriteAheadLog>* out);
 
   // Reads every valid record from `path`. A missing file yields an empty list.
   static Status ReadAll(const std::string& path, std::vector<Entry>* out);
 
+  // Writes the record straight to the OS (no user-space buffering).
   Status Append(const Entry& entry);
 
   // Empties the log (used after the memtable has been safely flushed to an SSTable).
@@ -43,7 +50,7 @@ class WriteAheadLog {
   explicit WriteAheadLog(std::string path) : path_(std::move(path)) {}
 
   std::string path_;
-  std::ofstream file_;  // TODO(student): open this in Open().
+  int fd_ = -1;  // POSIX file descriptor
 };
 
 }  // namespace yase

@@ -47,14 +47,18 @@ class Engine {
   Status Flush();
 
  private:
-  Engine(std::string dir, Options options) : dir_(std::move(dir)), options_(options) {}
+  Engine(std::string dir, Options options)
+      : dir_(std::move(dir)), options_(options), memtable_(new Memtable()) {}
+
+  Status FlushIfFull();
+  std::string SSTablePath(int file_number) const;
 
   std::string dir_;
   Options options_;
-  Memtable memtable_;
+  std::unique_ptr<Memtable> memtable_;  // a pointer so Flush() can swap in a fresh, empty one
   std::unique_ptr<WriteAheadLog> wal_;
   std::vector<std::unique_ptr<SSTableReader>> sstables_;  // oldest first; search from the back
-  [[maybe_unused]] int next_file_number_ = 1;  // remove the attribute once you use it
+  int next_file_number_ = 1;
 };
 
 }  // namespace yase

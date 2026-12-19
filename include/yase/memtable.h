@@ -15,6 +15,7 @@
 #pragma once
 
 #include <cstddef>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -50,12 +51,25 @@ class Memtable {
   std::size_t Count() const;
 
  private:
-  // TODO(student): add your skip list here. Suggested pieces:
-  //   struct Node { Entry entry; std::vector<Node*> next; };
-  //   Node* head_;
-  //   int current_height_;
-  //   std::size_t memory_usage_, count_;
-  //   int RandomHeight();   // coin flips: height 1 with p=1/2, 2 with p=1/4, ...
+  struct Node;  // defined in memtable.cc
+
+  static constexpr int kMaxHeight = 16;
+
+  // Inserts a new entry or overwrites the existing one (used by Put and Delete).
+  void Upsert(const std::string& key, const std::string& value, bool is_tombstone);
+
+  // Returns the first node whose key is >= `key` (or nullptr). If `previous` is
+  // given, fills previous[level] with the last node before that spot on every level.
+  Node* FindFirstAtOrAfter(const std::string& key, Node** previous) const;
+
+  // Coin flips: height 1 with p=1/2, 2 with p=1/4, ... capped at kMaxHeight.
+  int RandomHeight();
+
+  Node* head_;  // sentinel with kMaxHeight levels; holds no data
+  int height_ = 1;  // highest level currently in use
+  std::size_t memory_usage_ = 0;
+  std::size_t count_ = 0;
+  std::mt19937 random_{42};  // fixed seed: reproducible tests and benchmarks
 };
 
 }  // namespace yase
