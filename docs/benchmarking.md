@@ -18,7 +18,7 @@ number is only useful when it is repeatable, so follow the rules below.
 | Benchmark | Question it answers |
 |---|---|
 | `BM_MemtableInsertRandom` | How fast is the skip list alone, with no I/O? |
-| `BM_EngineWriteSequential` | Write throughput, including the WAL and flushes |
+| `BM_EngineWriteSequential` | Write throughput, including the WAL and flushes (no fsync, see Assignment 2) |
 | `BM_EngineReadRandom` | Read latency when keys are in SSTables (index quality) |
 | `BM_EngineReadMissing` | Cost of looking up a key that does not exist (what Bloom filters fix) |
 

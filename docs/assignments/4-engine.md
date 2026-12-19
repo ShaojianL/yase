@@ -21,7 +21,6 @@ Combine the memtable, WAL and SSTables into a working key-value store.
 * What breaks if two files get the same number after a restart?
 
 ## Stretch goals (pick one)
-* Compaction: merge all SSTables into one, dropping shadowed values and tombstones.
 * An iterator/range scan `Scan(start, end)` merging the memtable and SSTables.
 * Bloom filters.
 
